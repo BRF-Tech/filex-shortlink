@@ -1,0 +1,72 @@
+name: Release
+
+# A tag `vX.Y.Z` publishes that version. Before tagging, on your machine:
+#
+#   1. bump "version" in filex-app.json and write its CHANGELOG.md section
+#   2. bash scripts/build.sh --stamp     (the module's sha256 into filex-app.json)
+#   3. commit filex-app.json and manifest.embed.json, tag vX.Y.Z, push the tag
+#
+# Here the module is built again from the tag and must hash to what
+# filex-app.json pins - filex refuses a download whose sha256 differs. Then
+# plugin.wasm and filex-app.json are attached to the GitHub release, which is
+# where the manifest's address points; the release's notes are the version's
+# CHANGELOG.md section (tools/notes), what filex shows an administrator when
+# it offers the update.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Use the toolchain go.mod pins
+        run: echo "GOTOOLCHAIN=$(sed -n 's/^toolchain //p' go.mod)" >> "$GITHUB_ENV"
+
+      - name: The tag is the manifest's version
+        run: |
+          want="${GITHUB_REF_NAME#v}"
+          have="$(jq -r .version filex-app.json)"
+          if [ "$want" != "$have" ]; then
+            echo "tag $GITHUB_REF_NAME, but filex-app.json says version $have" >&2
+            exit 1
+          fi
+
+      - name: The address is this repository's release
+        run: |
+          base="https://github.com/${GITHUB_REPOSITORY}/releases/download/{tag}"
+          have="$(jq -r .wasm.url filex-app.json)"
+          if [ "${have,,}" != "${base,,}/plugin.wasm" ]; then
+            echo "wasm.url is $have; filex would download from there, not from this release" >&2
+            exit 1
+          fi
+
+      - name: CHANGELOG.md says what this version changes
+        run: |
+          mkdir -p dist
+          go run ./tools/notes "${GITHUB_REF_NAME#v}" > dist/release-notes.md
+
+      - name: Tests, then the module
+        run: bash scripts/build.sh
+
+      - name: The committed hash is this build's
+        run: go run ./tools/manifest check dist/plugin.wasm
+
+      - uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        with:
+          body_path: dist/release-notes.md
+          files: |
+            dist/plugin.wasm
+            dist/plugin.wasm.sha256
+            dist/filex-app.json

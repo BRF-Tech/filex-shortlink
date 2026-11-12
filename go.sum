@@ -1,0 +1,6 @@
+github.com/brf-tech/filex/backend v0.60.0 h1:rQIgSaF6NIN7Qla+kToE7ujbcA+SP1aU1IcWkg2Ken0=
+github.com/brf-tech/filex/backend v0.60.0/go.mod h1:wTvODlepZQ4Y415o+FFys9J6QOh2JPJD1OOPXfqBPj0=
+github.com/extism/go-pdk v1.1.3 h1:hfViMPWrqjN6u67cIYRALZTZLk/enSPpNKa+rZ9X2SQ=
+github.com/extism/go-pdk v1.1.3/go.mod h1:Gz+LIU/YCKnKXhgge8yo5Yu1F/lbv7KtKFkiCSzW/P4=
+golang.org/x/text v0.40.0 h1:Ub2Z6/xjgF1WrYQz2nuITOEegKFtiIy+rieRJ5lHZKs=
+golang.org/x/text v0.40.0/go.mod h1:hpnzDAfGV753zIKo+wk3u1bVKCGPbrnF7+7LBF/UHVY=

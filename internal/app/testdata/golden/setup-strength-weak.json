@@ -1,0 +1,130 @@
+{
+  "title": {
+    "en": "Set up short links",
+    "tr": "Kısa bağlantıları kur"
+  },
+  "state": {
+    "answers": {
+      "aliases": false,
+      "alphabet": "digits",
+      "case_sensitive": true,
+      "custom": "",
+      "expected_links": 1000,
+      "length": 6,
+      "lifetime_days": 0,
+      "outside": false
+    },
+    "step": "strength"
+  },
+  "nodes": [
+    {
+      "type": "steps",
+      "props": {
+        "items": [
+          {
+            "id": "alphabet",
+            "label": {
+              "en": "Alphabet",
+              "tr": "Alfabe"
+            },
+            "state": "done"
+          },
+          {
+            "id": "length",
+            "label": {
+              "en": "Length",
+              "tr": "Uzunluk"
+            },
+            "state": "done"
+          },
+          {
+            "id": "strength",
+            "label": {
+              "en": "Guessing",
+              "tr": "Tahmin"
+            },
+            "state": "active"
+          },
+          {
+            "id": "aliases",
+            "label": {
+              "en": "Codes by hand",
+              "tr": "Elle kod"
+            },
+            "state": "todo"
+          },
+          {
+            "id": "outside",
+            "label": {
+              "en": "Other addresses",
+              "tr": "Diğer adresler"
+            },
+            "state": "todo"
+          },
+          {
+            "id": "lifetime",
+            "label": {
+              "en": "Lifetime",
+              "tr": "Ömür"
+            },
+            "state": "todo"
+          },
+          {
+            "id": "summary",
+            "label": {
+              "en": "Summary",
+              "tr": "Özet"
+            },
+            "state": "todo"
+          }
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "props": {
+        "text": {
+          "en": "10 symbols, 6 in a code: 1,000,000 codes (19.9 bits).",
+          "tr": "10 sembol, kodda 6 tane: 1.000.000 kod (19,9 bit)."
+        }
+      }
+    },
+    {
+      "type": "text",
+      "props": {
+        "text": {
+          "en": "Somebody guessing from 10,000 addresses, each held back by filex after 100 wrong guesses a day, finds one of 1,000 live links in less than a day on average.",
+          "tr": "Her biri günde 100 yanlış tahminden sonra filex tarafından durdurulan 10.000 adresten tahmin yürüten biri, açık 1.000 bağlantıdan birini ortalama bir günden kısa sürede bulur."
+        }
+      }
+    },
+    {
+      "type": "text",
+      "props": {
+        "text": {
+          "en": "This is under the floor of 45 bits: such a code can be found by guessing. With this alphabet a code needs at least 14 symbols; go back and make it longer, or choose a larger alphabet.",
+          "tr": "Bu, 45 bitlik tabanın altında: böyle bir kod tahminle bulunabilir. Bu alfabeyle bir kodun en az 14 sembolü olmalı; geri dönüp uzatın ya da daha büyük bir alfabe seçin."
+        },
+        "tone": "danger"
+      }
+    }
+  ],
+  "actions": [
+    {
+      "id": "back",
+      "label": {
+        "en": "Back",
+        "tr": "Geri"
+      }
+    },
+    {
+      "id": "next",
+      "label": {
+        "en": "Next",
+        "tr": "İleri"
+      },
+      "primary": true,
+      "disabled": true
+    }
+  ]
+}

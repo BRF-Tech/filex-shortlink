@@ -1,0 +1,14 @@
+# build output (a release attaches plugin.wasm; the repository does not carry it)
+dist/
+*.wasm
+*.wasm.sha256
+
+# editors / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# worktrees made inside the repository
+/.claude/worktrees/

@@ -1,0 +1,49 @@
+name: CI
+
+# Every push to main and every pull request: gofmt, vet, the Go tests (the
+# manifest, the app against plugintest's fake filex, the tools) and the wasm
+# module. The build is kept for a week, so a reviewer can install exactly
+# what a pull request builds (Admin → Plugins → Apps → Install an app →
+# Upload files: plugin.wasm and filex-app.json).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: test and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      # The compiler scripts/build.sh forces, so the tests and the build here
+      # are the ones a release runs.
+      - name: Use the toolchain go.mod pins
+        run: echo "GOTOOLCHAIN=$(sed -n 's/^toolchain //p' go.mod)" >> "$GITHUB_ENV"
+
+      - name: manifest.embed.json follows filex-app.json
+        run: |
+          go generate ./...
+          git diff --exit-code -- manifest.embed.json
+
+      - name: Tests, then the module
+        run: bash scripts/build.sh
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shortlink
+          path: |
+            dist/plugin.wasm
+            dist/plugin.wasm.sha256
+            dist/filex-app.json
+          retention-days: 7

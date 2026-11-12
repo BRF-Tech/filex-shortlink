@@ -1,0 +1,190 @@
+{
+  "title": {
+    "en": "Set up short links",
+    "tr": "Kısa bağlantıları kur"
+  },
+  "state": {
+    "answers": {
+      "aliases": false,
+      "alphabet": "alnum",
+      "case_sensitive": true,
+      "custom": "",
+      "expected_links": 100000,
+      "length": 9,
+      "lifetime_days": 0,
+      "outside": false
+    },
+    "step": "alphabet"
+  },
+  "nodes": [
+    {
+      "type": "steps",
+      "props": {
+        "items": [
+          {
+            "id": "alphabet",
+            "label": {
+              "en": "Alphabet",
+              "tr": "Alfabe"
+            },
+            "state": "active"
+          },
+          {
+            "id": "case",
+            "label": {
+              "en": "Upper and lower case",
+              "tr": "Büyük ve küçük harf"
+            },
+            "state": "todo"
+          },
+          {
+            "id": "length",
+            "label": {
+              "en": "Length",
+              "tr": "Uzunluk"
+            },
+            "state": "todo"
+          },
+          {
+            "id": "strength",
+            "label": {
+              "en": "Guessing",
+              "tr": "Tahmin"
+            },
+            "state": "todo"
+          },
+          {
+            "id": "aliases",
+            "label": {
+              "en": "Codes by hand",
+              "tr": "Elle kod"
+            },
+            "state": "todo"
+          },
+          {
+            "id": "outside",
+            "label": {
+              "en": "Other addresses",
+              "tr": "Diğer adresler"
+            },
+            "state": "todo"
+          },
+          {
+            "id": "lifetime",
+            "label": {
+              "en": "Lifetime",
+              "tr": "Ömür"
+            },
+            "state": "todo"
+          },
+          {
+            "id": "summary",
+            "label": {
+              "en": "Summary",
+              "tr": "Özet"
+            },
+            "state": "todo"
+          }
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "props": {
+        "text": {
+          "en": "Which symbols are codes made of? A larger alphabet makes a short code harder to guess.",
+          "tr": "Kodlar hangi sembollerden oluşsun? Alfabe büyüdükçe kısa bir kodu tahmin etmek zorlaşır."
+        }
+      }
+    },
+    {
+      "type": "form",
+      "props": {
+        "fields": [
+          {
+            "key": "alphabet",
+            "type": "select",
+            "required": true,
+            "default": "alnum",
+            "options": [
+              {
+                "value": "alnum",
+                "label": {
+                  "en": "Letters and digits",
+                  "tr": "Harfler ve rakamlar"
+                }
+              },
+              {
+                "value": "url-safe",
+                "label": {
+                  "en": "Letters, digits and - . _ ~",
+                  "tr": "Harfler, rakamlar ve - . _ ~"
+                }
+              },
+              {
+                "value": "digits",
+                "label": {
+                  "en": "Digits only",
+                  "tr": "Yalnızca rakamlar"
+                }
+              },
+              {
+                "value": "emoji",
+                "label": {
+                  "en": "Emoji",
+                  "tr": "Emojiler"
+                }
+              },
+              {
+                "value": "custom",
+                "label": {
+                  "en": "My own symbols",
+                  "tr": "Kendi sembollerim"
+                }
+              }
+            ],
+            "label": {
+              "en": "Alphabet",
+              "tr": "Alfabe"
+            }
+          },
+          {
+            "key": "custom",
+            "type": "text",
+            "default": "",
+            "show_when": {
+              "key": "alphabet",
+              "equals": [
+                "custom"
+              ]
+            },
+            "required_when": {
+              "key": "alphabet",
+              "equals": [
+                "custom"
+              ]
+            },
+            "label": {
+              "en": "Your symbols",
+              "tr": "Sembolleriniz"
+            },
+            "help": {
+              "en": "Type each symbol once; spaces and commas between them are ignored.",
+              "tr": "Her sembolü bir kez yazın; aralarındaki boşluklar ve virgüller yok sayılır."
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "actions": [
+    {
+      "id": "next",
+      "label": {
+        "en": "Next",
+        "tr": "İleri"
+      },
+      "primary": true
+    }
+  ]
+}
