@@ -12,3 +12,6 @@ Thumbs.db
 
 # worktrees made inside the repository
 /.claude/worktrees/
+
+# the guest SDK copy a branch builds against before filex publishes it
+/.sdk-dev/

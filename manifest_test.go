@@ -122,8 +122,15 @@ func TestManifest_TheNarrowestGrant(t *testing.T) {
 	if len(m.PermissionReasons) != len(want) {
 		t.Fatalf("reasons %v for permissions the app does not ask for", m.PermissionReasons)
 	}
-	if len(m.Actions) > 0 || len(m.Settings) > 0 || len(m.PublicPages) > 0 || m.UI != nil {
-		t.Fatal("the app has no actions, settings, public pages or interface")
+	if len(m.Actions) > 0 || len(m.PublicPages) > 0 || m.UI != nil {
+		t.Fatal("the app has no actions, public pages or interface")
+	}
+	// Its settings (0.2.0) are three options every call carries: none is a
+	// secret, so the `settings` permission (settings_get) is not asked for.
+	for _, f := range m.Settings {
+		if f.Secret {
+			t.Fatalf("setting %q is a secret: it would need the settings permission", f.Key)
+		}
 	}
 	ids := map[string]string{}
 	for _, up := range m.UserPermissions {

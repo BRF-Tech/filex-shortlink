@@ -1,9 +1,11 @@
 # Short links
 
 A [filex](https://github.com/BRF-Tech/filex) app that gives filex links a
-short address of your choosing - `l.example.com/aB3x9kQ2z` instead of a
-share's long one - and counts the clicks. With your permission it shortens
-any web address too.
+short address - `l.example.com/aB3x9kQ2z` instead of a share's long one - on
+a domain and path the administrator sets, and counts the clicks. The code is
+drawn at random by the rule set at setup; a person you allow may type a code
+of their own instead (`l.example.com/offer`). With your permission it
+shortens any web address too.
 
 - **Get short link** sits beside filex's own link in the share dialog, on a
   file request (the upload link) and on an upload's answer. Press it before
@@ -15,16 +17,29 @@ any web address too.
 - The **codes** follow a rule you decide once: the alphabet, whether case
   matters, the length. The setup shows how hard a code is to guess and will
   not save a rule under 45 bits.
+- **A code of your own** - `l.example.com/offer` - is for people holding
+  *Choose a code by hand*, once the **Codes by hand** setting allows it
+  ([Settings](#settings)). They type it in **Get short link**: a field *Your
+  own code (optional)* sits under the link in the share dialog, on a file
+  request and in **My shares** (filex 0.64.0 or later), and in **Shorten an
+  address** on the Short links page. Left empty, the app draws the code as
+  usual. *Shorten any address* is not needed for it: that one is only for
+  addresses outside filex.
 
-![The Short links page: five short links on l.example.com, where each goes and its clicks](docs/screenshots/short-links.png)
+![The Short links page: five short links on l.example.com, two of them with a code of their own, where each goes and its clicks](docs/screenshots/short-links.png)
+
+![The share dialog of Proposal 2026.pdf with filex 0.64.0: Get short link beside the link, and under it the field Your own code (optional) with proposal-2026 typed in](docs/screenshots/own-code.png)
 
 ## Install
 
 The app needs **filex 0.60.0 or later**, with apps switched on
-(`FILEX_APP_PLUGINS_DISABLED` unset).
+(`FILEX_APP_PLUGINS_DISABLED` unset). The code field in **Get short link**
+needs **filex 0.64.0**; an older filex offers Get short link without it, and
+everything else works the same.
 
 - **From GitHub:** Admin → Plugins → Apps → **Install an app** → GitHub
-  repository: `BRF-Tech/filex-shortlink`, **Ref:** the release's tag. filex
+  repository: `BRF-Tech/filex-shortlink`, **Ref:** the release's tag
+  (`v0.2.0` is the latest). filex
   reads `filex-app.json` at that tag, downloads `plugin.wasm` from the
   release and refuses it unless it hashes to what the manifest pins.
 - **From files:** Admin → Plugins → Apps → Install an app → **Upload
@@ -61,29 +76,42 @@ administrator has gone through the wizard.
 
    ![The setup wizard's Guessing step: 62 symbols, 9 in a code, 53.6 bits](docs/screenshots/setup-guessing.png)
 
-5. **Codes by hand** - whether a person holding *Choose a code by hand* may
-   give a link a word of their own (`l.example.com/offer`). A word is outside
-   the 45-bit floor; only filex's miss limit holds a guesser back.
-6. **Other addresses** - whether a person holding *Shorten any address* may
-   shorten a web address outside filex.
-7. **Lifetime** of a new short link: no end, 30 days, 90 days or a year. A
-   short link of a filex link also ends when that link ends.
+5. **Summary.**
 
 filex's own steps follow: the **address** (a base for the route `Short
 links`) and **who may use it** (the app's four permissions below, per role
 and per person).
 
-The rule holds until the app is set up again. **Reconfigure** erases every
-short link, after you have typed the app's name; removing the app does the
-same.
+The code rule (alphabet, case, length) holds until the app is set up again,
+because changing it would break the codes already out. **Reconfigure**
+erases every short link, after you have typed the app's name; removing the
+app does the same. Nothing else needs it: the options below are settings.
+
+## Settings
+
+Admin → Plugins → Apps → **Short links** → **Settings**. A change holds from
+the next call on: no Reconfigure, and no link is lost.
+
+| Setting | What it decides |
+|---|---|
+| **Codes by hand** | whether a person holding *Choose a code by hand* may give a new short link a code of their own: in Get short link (share dialog, file request, My shares) and on the Short links page. A word is outside the 45-bit floor; only filex's miss limit holds a guesser back. |
+| **Addresses outside filex** | whether a person holding *Shorten any address* may shorten a web address outside filex on the Short links page. |
+| **Lifetime of a new short link** | no end, 30 days, 90 days or a year. **It applies to links made from then on:** a link keeps the end it was made with, so changing the lifetime ends no link and lengthens none. A short link of a filex link also ends when that link ends. |
+
+A setting left unanswered keeps what the first setup said: 0.1.0's wizard
+asked these three, and an upgrade changes nothing by itself. For a setup made
+with 0.2.0 or later, an unanswered setting is off (no codes by hand, no
+outside addresses, no end). Reconfigure keeps the settings.
+
+![The Settings section of the app's page: Codes by hand and Addresses outside filex allowed, Lifetime of a new short link no end](docs/screenshots/settings.png)
 
 ## Permissions you hand out
 
 | Permission | Default | What it allows |
 |---|---|---|
 | Get short links (`app.shortlink.use`) | every account that can change files | "Get short link" on the shares, file requests and uploads the person may make links for |
-| Shorten any address (`app.shortlink.outside`) | administrators | shortening an address outside filex on the Short links page, when the setup allows it |
-| Choose a code by hand (`app.shortlink.aliases`) | administrators | a code of one's own on the Short links page, when the setup allows it |
+| Shorten any address (`app.shortlink.outside`) | administrators | shortening an address outside filex on the Short links page, when the **Addresses outside filex** setting allows it |
+| Choose a code by hand (`app.shortlink.aliases`) | administrators | a code of one's own for a new short link: in Get short link (share dialog, file request, My shares; filex 0.64.0 or later) and on the Short links page, when the **Codes by hand** setting allows it. It does not need *Shorten any address*. |
 | Manage every short link (`app.shortlink.manage`) | administrators | seeing every short link of the tenant, and switching off or deleting anybody's |
 
 ## What a visitor gets
@@ -106,16 +134,18 @@ the page may be a second behind.
 Under **Apps** in the explorer's navigation (and in the admin panel, as in
 the picture at the top): **My links** (each with its
 clicks; switch one off or delete it), **Shorten an address** (for people the
-setup and the permission allow) and, for people holding *Manage every short
+setting and the permission allow) and, for people holding *Manage every short
 link*, **Every link** of the tenant.
 
 ## Building
 
-You need **Go** (the toolchain `go.mod` pins, `go1.25.14`, is downloaded by
-Go itself). The app imports filex's guest SDK,
+You need **Go 1.26** or newer (the toolchain `go.mod` pins, `go1.26.11`, is
+downloaded by Go itself). The app imports filex's guest SDK,
 `github.com/brf-tech/filex/backend/pkg/pluginkit`, and `go.mod` pins the
-module filex 0.60.0 published (`github.com/brf-tech/filex/backend v0.60.0`),
-so a fresh clone builds on its own. `plugin.wasm`'s sha256 depends on that
+module filex 0.64.0 published (`github.com/brf-tech/filex/backend v0.64.0`),
+so a fresh clone builds on its own. A module built with it still runs on
+filex 0.60.0: a filex before 0.64.0 never sends a code and ignores the
+answer that offers the field. `plugin.wasm`'s sha256 depends on that
 exact SDK version and on the toolchain: moving to a newer filex means
 `go get github.com/brf-tech/filex/backend@<tag>` and a new stamp. A release
 build refuses a `replace` in `go.mod`.

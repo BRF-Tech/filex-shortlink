@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "name": "shortlink",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "filex": ">=0.60.0",
   "label": {
     "en": "Short links",
@@ -55,8 +55,8 @@
         "tr": "Herhangi bir adresi kısaltmak"
       },
       "description": {
-        "en": "Shorten a web address outside filex on the Short links page, when the setup allows it. A short address on your domain can be sent anywhere, so give this to people you trust with it.",
-        "tr": "Kurulum izin veriyorsa Kısa bağlantılar sayfasında filex dışındaki bir web adresini kısaltmak. Alan adınızdaki kısa adres her yere gönderilebilir; bu izni güvendiğiniz kişilere verin."
+        "en": "Shorten a web address outside filex on the Short links page, when the app's Addresses outside filex setting allows it. A short address on your domain can be sent anywhere, so give this to people you trust with it.",
+        "tr": "Uygulamanın filex dışındaki adresler ayarı izin veriyorsa Kısa bağlantılar sayfasında filex dışındaki bir web adresini kısaltmak. Alan adınızdaki kısa adres her yere gönderilebilir; bu izni güvendiğiniz kişilere verin."
       },
       "default": "admin"
     },
@@ -67,8 +67,8 @@
         "tr": "Kodu elle seçmek"
       },
       "description": {
-        "en": "Give an address shortened on the Short links page a code of one's own (l.example.com/offer), when the setup allows aliases. Such a code is a word, and words can be guessed.",
-        "tr": "Kurulum takma ada izin veriyorsa Kısa bağlantılar sayfasında kısaltılan bir adrese kendi seçtiği kodu vermek (l.example.com/teklif). Böyle bir kod bir kelimedir ve kelimeler tahmin edilebilir."
+        "en": "Give a new short link a code of one's own (l.example.com/offer): in Get short link on a share, a file request or an upload, and for an address shortened on the Short links page. Only when the app's Codes by hand setting allows it. Such a code is a word, and words can be guessed.",
+        "tr": "Yeni bir kısa bağlantıya kendi seçtiği kodu vermek (l.example.com/teklif): bir paylaşımda, dosya isteğinde ya da yüklemede Kısa bağlantı al ile ve Kısa bağlantılar sayfasında kısaltılan bir adres için. Yalnızca uygulamanın Elle seçilen kodlar ayarı izin veriyorsa. Böyle bir kod bir kelimedir ve kelimeler tahmin edilebilir."
       },
       "default": "admin"
     },
@@ -83,6 +83,106 @@
         "tr": "Kısa bağlantılar sayfasında kiracının tüm kısa bağlantılarını görmek ve herkesinkini kapatmak ya da silmek."
       },
       "default": "admin"
+    }
+  ],
+  "settings": [
+    {
+      "key": "aliases",
+      "type": "bool",
+      "label": {
+        "en": "Codes by hand",
+        "tr": "Elle seçilen kodlar"
+      },
+      "help": {
+        "en": "May a person with the \"Choose a code by hand\" permission give a new short link a code of their own, such as l.example.com/offer? Such a code is a word: it is outside the guessing floor, and only the miss limit holds a guesser back. Changes hold from the next short link on; no link is lost. Unanswered: what the app's first setup said (no, for a setup made since 0.2.0).",
+        "tr": "\"Kodu elle seçmek\" izni olan biri yeni bir kısa bağlantıya l.example.com/teklif gibi kendi kodunu verebilsin mi? Böyle bir kod bir kelimedir: tahmin tabanının dışındadır ve tahmin edeni yalnızca ıska sınırı durdurur. Değişiklik bir sonraki kısa bağlantıdan itibaren geçerlidir; hiçbir bağlantı kaybolmaz. Cevaplanmazsa uygulamanın ilk kurulumunda verilen cevap geçerlidir (0.2.0'dan beri yapılan kurulumda hayır)."
+      },
+      "options": [
+        {
+          "value": "true",
+          "label": {
+            "en": "Allowed",
+            "tr": "İzinli"
+          }
+        },
+        {
+          "value": "false",
+          "label": {
+            "en": "Not allowed",
+            "tr": "İzinli değil"
+          }
+        }
+      ]
+    },
+    {
+      "key": "outside",
+      "type": "bool",
+      "label": {
+        "en": "Addresses outside filex",
+        "tr": "filex dışındaki adresler"
+      },
+      "help": {
+        "en": "May a person with the \"Shorten any address\" permission shorten a web address outside filex on the Short links page? Without it, only filex's own links are shortened. A short address on your domain can be sent anywhere. Unanswered: what the app's first setup said (no, for a setup made since 0.2.0).",
+        "tr": "\"Herhangi bir adresi kısaltmak\" izni olan biri Kısa bağlantılar sayfasında filex dışındaki bir web adresini kısaltabilsin mi? İzin verilmezse yalnızca filex'in kendi bağlantıları kısaltılır. Alan adınızdaki kısa adres her yere gönderilebilir. Cevaplanmazsa uygulamanın ilk kurulumunda verilen cevap geçerlidir (0.2.0'dan beri yapılan kurulumda hayır)."
+      },
+      "options": [
+        {
+          "value": "true",
+          "label": {
+            "en": "Allowed",
+            "tr": "İzinli"
+          }
+        },
+        {
+          "value": "false",
+          "label": {
+            "en": "Not allowed",
+            "tr": "İzinli değil"
+          }
+        }
+      ]
+    },
+    {
+      "key": "lifetime_days",
+      "type": "select",
+      "label": {
+        "en": "Lifetime of a new short link",
+        "tr": "Yeni bir kısa bağlantının ömrü"
+      },
+      "help": {
+        "en": "How long a short link made from now on lives. A link keeps the end it was made with: changing this ends no link and lengthens none. A short link of a filex link also ends when that link ends. Unanswered: what the app's first setup said (no end, for a setup made since 0.2.0).",
+        "tr": "Bundan sonra üretilen bir kısa bağlantının ne kadar yaşayacağı. Her bağlantı üretildiği andaki bitişini korur: bunu değiştirmek hiçbir bağlantıyı bitirmez, hiçbirini uzatmaz. Bir filex bağlantısının kısa bağlantısı o bağlantı sona erdiğinde de biter. Cevaplanmazsa uygulamanın ilk kurulumunda verilen cevap geçerlidir (0.2.0'dan beri yapılan kurulumda sonsuz)."
+      },
+      "options": [
+        {
+          "value": "0",
+          "label": {
+            "en": "No end",
+            "tr": "Sonsuz"
+          }
+        },
+        {
+          "value": "30",
+          "label": {
+            "en": "30 days",
+            "tr": "30 gün"
+          }
+        },
+        {
+          "value": "90",
+          "label": {
+            "en": "90 days",
+            "tr": "90 gün"
+          }
+        },
+        {
+          "value": "365",
+          "label": {
+            "en": "1 year",
+            "tr": "1 yıl"
+          }
+        }
+      ]
     }
   ],
   "views": [

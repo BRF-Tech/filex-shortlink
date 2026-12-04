@@ -56,7 +56,9 @@ func TestSetup_TheDefaultsWalkToTheEnd(t *testing.T) {
 	if !s.Done {
 		t.Fatalf("not done after %v", seen)
 	}
-	want := "alphabet case length strength aliases outside lifetime summary"
+	// The code rule only: codes by hand, other addresses and the lifetime
+	// are settings since 0.2.0 (filex-shortlink#1).
+	want := "alphabet case length strength summary"
 	if got := strings.Join(seen, " "); got != want {
 		t.Fatalf("steps %q, want %q", got, want)
 	}
@@ -68,6 +70,9 @@ func TestSetup_TheDefaultsWalkToTheEnd(t *testing.T) {
 	_ = json.Unmarshal([]byte(raw), &c)
 	if !c.Done || c.Alphabet != shortcode.PresetAlnum || !c.CaseSensitive || c.Length != 9 || c.Outside || c.Aliases || c.LifetimeDays != 0 {
 		t.Fatalf("saved %+v", c)
+	}
+	if !strings.Contains(texts(s), "the app's settings") || !strings.Contains(texts(s), "uygulamanın ayarlarıdır") {
+		t.Fatalf("the last page does not say where the options went: %s", texts(s))
 	}
 	r.h.Host.SetLinkLive("tokA", true)
 	if out := r.shorten(t, share("tokA"), false); out.URL == "" {
@@ -104,7 +109,7 @@ func TestSetup_AWeakRuleCannotGoOn(t *testing.T) {
 	if step(s) != "strength" || strings.Contains(texts(s), "under the floor") {
 		t.Fatalf("14 digits: %s %s", step(s), texts(s))
 	}
-	if next := press(t, r.h, s, "next", nil); step(next) != "aliases" {
+	if next := press(t, r.h, s, "next", nil); step(next) != "summary" {
 		t.Fatalf("after strength: %s", step(next))
 	}
 }

@@ -46,30 +46,6 @@
             "state": "active"
           },
           {
-            "id": "aliases",
-            "label": {
-              "en": "Codes by hand",
-              "tr": "Elle kod"
-            },
-            "state": "todo"
-          },
-          {
-            "id": "outside",
-            "label": {
-              "en": "Other addresses",
-              "tr": "Diğer adresler"
-            },
-            "state": "todo"
-          },
-          {
-            "id": "lifetime",
-            "label": {
-              "en": "Lifetime",
-              "tr": "Ömür"
-            },
-            "state": "todo"
-          },
-          {
             "id": "summary",
             "label": {
               "en": "Summary",

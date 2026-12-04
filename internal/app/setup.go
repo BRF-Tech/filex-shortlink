@@ -18,6 +18,12 @@ import (
 // readable without a click (a `select` is a row of buttons). The answers ride
 // in the surface's state until the last step writes them as the app's
 // config; a wizard closed half-way decides nothing.
+//
+// The wizard asks only what a new setup must decide because changing it
+// later would break the links already out: the code rule (alphabet, case,
+// length). Codes by hand, addresses outside filex and the lifetime of a new
+// link are the app's settings since 0.2.0 (config.go WithSettings): they
+// change at any time, without a new setup and without losing a link.
 
 // The steps, in order. `case` is left out for an alphabet with no letters.
 const (
@@ -25,9 +31,6 @@ const (
 	stepCase     = "case"
 	stepLength   = "length"
 	stepStrength = "strength"
-	stepAliases  = "aliases"
-	stepOutside  = "outside"
-	stepLifetime = "lifetime"
 	stepSummary  = "summary"
 )
 
@@ -36,9 +39,6 @@ var stepLabels = map[string]wire.Text{
 	stepCase:     t("Upper and lower case", "Büyük ve küçük harf"),
 	stepLength:   t("Length", "Uzunluk"),
 	stepStrength: t("Guessing", "Tahmin"),
-	stepAliases:  t("Codes by hand", "Elle kod"),
-	stepOutside:  t("Other addresses", "Diğer adresler"),
-	stepLifetime: t("Lifetime", "Ömür"),
 	stepSummary:  t("Summary", "Özet"),
 }
 
@@ -48,7 +48,7 @@ func steps(c Config) []string {
 	if hasLetters(c) {
 		out = append(out, stepCase)
 	}
-	return append(out, stepLength, stepStrength, stepAliases, stepOutside, stepLifetime, stepSummary)
+	return append(out, stepLength, stepStrength, stepSummary)
 }
 
 // hasLetters reports whether case can matter for the chosen alphabet.
@@ -95,9 +95,12 @@ func (a *App) setupView(in *wire.ViewEventInput) (*wire.Surface, error) {
 			return &wire.Surface{
 				Done:  true,
 				Title: t("Short links are set up", "Kısa bağlantılar kuruldu"),
-				Nodes: []wire.Node{{Type: "text", Props: map[string]any{"text": t(
-					"The rule is saved. It holds until the app is set up again, which erases every short link.",
-					"Kural kaydedildi. Uygulama yeniden kurulana kadar geçerlidir; yeniden kurulum her kısa bağlantıyı siler.")}}},
+				Nodes: []wire.Node{
+					text(t(
+						"The rule is saved. It holds until the app is set up again, which erases every short link.",
+						"Kural kaydedildi. Uygulama yeniden kurulana kadar geçerlidir; yeniden kurulum her kısa bağlantıyı siler.")),
+					text(settingsNote),
+				},
 			}, nil
 		}
 		return a.stepSurface(c, next(c, step), nil, lang), nil
@@ -107,6 +110,10 @@ func (a *App) setupView(in *wire.ViewEventInput) (*wire.Surface, error) {
 
 // wizardState reads the answers so far and the step the event came from:
 // the surface's state, or - opening - the saved config, or the defaults.
+//
+// ⚠ The 0.1.0 answers for the three options (Aliases, Outside,
+// LifetimeDays) ride along untouched: no step asks them any more, and the
+// saved config keeps them as the fallback for a setting not answered yet.
 func (a *App) wizardState(in *wire.ViewEventInput) (Config, string) {
 	c := DefaultConfig()
 	if saved, _, err := a.loadConfig(); err == nil && saved.Alphabet != "" {
@@ -233,21 +240,6 @@ func applyStep(c Config, step string, values map[string]any) (Config, map[string
 		} else {
 			c.ExpectedLinks = e
 		}
-	case stepAliases:
-		if v, ok := asBool(values["aliases"]); ok {
-			c.Aliases = v
-		}
-	case stepOutside:
-		if v, ok := asBool(values["outside"]); ok {
-			c.Outside = v
-		}
-	case stepLifetime:
-		n, ok := asInt(values["lifetime_days"])
-		if !ok || index([]string{"0", "30", "90", "365"}, strconv.Itoa(n)) < 0 {
-			errs["lifetime_days"] = t("Choose one of the lifetimes.", "Ömürlerden birini seçin.")
-		} else {
-			c.LifetimeDays = n
-		}
 	}
 	if len(errs) == 0 {
 		return c, nil
@@ -342,24 +334,6 @@ func (a *App) stepSurface(c Config, step string, errs map[string]wire.Text, lang
 		nodes, ok := strengthNodes(c, lang)
 		s.Nodes = append(s.Nodes, nodes...)
 		nextOff = !ok
-	case stepAliases:
-		s.Nodes = append(s.Nodes, text(t(
-			"May a person with the \"Choose a code by hand\" permission give a link a code of their own, such as l.example.com/offer? Such a code is a word: it is outside the guessing floor, and only the miss limit holds a guesser back.",
-			"\"Kodu elle seçmek\" izni olan biri bir bağlantıya l.example.com/teklif gibi kendi kodunu verebilsin mi? Böyle bir kod bir kelimedir: tahmin tabanının dışındadır ve tahmin edeni yalnızca ıska sınırı durdurur.")),
-			form(wire.Field{Key: "aliases", Type: "bool", Style: "choice", Required: true, Label: "Allow codes chosen by hand",
-				Default: c.Aliases, I18n: label(t("Allow codes chosen by hand", "Elle seçilen kodlara izin ver"))}))
-	case stepOutside:
-		s.Nodes = append(s.Nodes, text(t(
-			"May a person with the \"Shorten any address\" permission shorten a web address outside filex on the Short links page? Without it, only filex's own links are shortened. A short address on your domain can be sent anywhere.",
-			"\"Herhangi bir adresi kısaltmak\" izni olan biri Kısa bağlantılar sayfasında filex dışındaki bir web adresini kısaltabilsin mi? İzin verilmezse yalnızca filex'in kendi bağlantıları kısaltılır. Alan adınızdaki kısa adres her yere gönderilebilir.")),
-			form(wire.Field{Key: "outside", Type: "bool", Style: "choice", Required: true, Label: "Allow addresses outside filex",
-				Default: c.Outside, I18n: label(t("Allow addresses outside filex", "filex dışındaki adreslere izin ver"))}))
-	case stepLifetime:
-		s.Nodes = append(s.Nodes, text(t(
-			"How long does a new short link live? A short link of a filex link also ends when that link ends.",
-			"Yeni bir kısa bağlantı ne kadar yaşasın? Bir filex bağlantısının kısa bağlantısı o bağlantı sona erdiğinde de biter.")),
-			form(wire.Field{Key: "lifetime_days", Type: "select", Label: "Lifetime", Required: true, Default: strconv.Itoa(c.LifetimeDays),
-				Options: lifetimeOptions(), I18n: label(t("Lifetime", "Ömür"))}))
 	case stepSummary:
 		s.Nodes = append(s.Nodes, summaryNodes(c, lang)...)
 		nextLabel = t("Finish", "Bitir")
@@ -396,15 +370,6 @@ func alphabetOptions() []wire.FieldOption {
 		opt(shortcode.PresetDigits, t("Digits only", "Yalnızca rakamlar")),
 		opt(shortcode.PresetEmoji, t("Emoji", "Emojiler")),
 		opt(shortcode.PresetCustom, t("My own symbols", "Kendi sembollerim")),
-	}
-}
-
-func lifetimeOptions() []wire.FieldOption {
-	return []wire.FieldOption{
-		opt("0", t("No end", "Sonsuz")),
-		opt("30", t("30 days", "30 gün")),
-		opt("90", t("90 days", "90 gün")),
-		opt("365", t("1 year", "1 yıl")),
 	}
 }
 
@@ -460,12 +425,6 @@ func summaryNodes(c Config, lang string) []wire.Node {
 			alphaName = o.LabelI18n
 		}
 	}
-	var life wire.Text
-	for _, o := range lifetimeOptions() {
-		if o.Value == strconv.Itoa(c.LifetimeDays) {
-			life = o.LabelI18n
-		}
-	}
 	caseText := yes(c.CaseSensitive)
 	if !hasLetters(c) {
 		caseText = t("does not apply", "geçerli değil")
@@ -480,11 +439,14 @@ func summaryNodes(c Config, lang string) []wire.Node {
 		line("Upper and lower case different", "Büyük ve küçük harf farklı", caseText),
 		line("Symbols in a code", "Bir koddaki sembol sayısı", t(strconv.Itoa(c.Length), strconv.Itoa(c.Length))),
 		line("Strength", "Güç", t(decimal(alpha.Bits(c.Length), "en")+" bits", decimal(alpha.Bits(c.Length), "tr")+" bit")),
-		line("Codes chosen by hand", "Elle seçilen kodlar", yes(c.Aliases)),
-		line("Addresses outside filex", "filex dışındaki adresler", yes(c.Outside)),
-		line("Lifetime", "Ömür", life),
+		text(settingsNote),
 	}
 }
+
+// settingsNote says where the three options went (0.2.0).
+var settingsNote = t(
+	"Codes chosen by hand, addresses outside filex and how long a new short link lives are the app's settings (Settings on the app's page under Apps): change them there at any time, without setting the app up again and without losing a link.",
+	"Elle seçilen kodlar, filex dışındaki adresler ve yeni bir kısa bağlantının ömrü uygulamanın ayarlarıdır (Uygulamalar altında uygulamanın sayfasındaki Ayarlar): bunları orada istediğiniz zaman, uygulamayı yeniden kurmadan ve hiçbir bağlantıyı kaybetmeden değiştirirsiniz.")
 
 // number writes n with the language's thousands separator.
 func number(n int, lang string) string {

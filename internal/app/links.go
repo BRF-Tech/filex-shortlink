@@ -23,7 +23,7 @@ const listLimit = wire.DataMaxList
 
 func (a *App) linksView(in *wire.ViewEventInput) (*wire.Surface, error) {
 	actor := in.Context.Actor
-	cfg, ready, err := a.loadConfig()
+	cfg, ready, err := a.config(in.Context.Settings)
 	if err != nil {
 		return nil, err
 	}
@@ -235,7 +235,7 @@ func (a *App) shortenForm(cfg Config, actor *wire.Actor) []wire.Node {
 		Key: "address", Type: "string", Label: "Address", Required: true, Placeholder: "https://",
 		I18n: &wire.FieldI18n{Label: t("Address", "Adres"), Placeholder: t("https://", "https://")},
 	}}
-	if cfg.Aliases && actor.Can(PermAliases) {
+	if mayChooseCode(cfg, actor) {
 		fields = append(fields, wire.Field{
 			Key: "alias", Type: "string", Label: "Code of your own (optional)",
 			Help: "A word is easy to remember and easy to guess.",
@@ -269,13 +269,11 @@ func (a *App) shortenAddress(cfg Config, actor *wire.Actor, values map[string]an
 	alias, _ := asString(values["alias"])
 	alias = strings.TrimSpace(alias)
 	if alias != "" {
-		if !cfg.Aliases || !actor.Can(PermAliases) {
-			return nil, map[string]wire.Text{"alias": t("You may not choose codes by hand.", "Kodu elle seçme izniniz yok.")}, nil
+		if !mayChooseCode(cfg, actor) {
+			return nil, map[string]wire.Text{"alias": errNotYourCode}, nil
 		}
 		if _, err := shortcode.CheckAlias(alias, cfg.CaseSensitive); err != nil {
-			return nil, map[string]wire.Text{"alias": t(
-				"A code of at least 3 letters, digits or - . _ ~, and not a name every website uses (robots.txt).",
-				"En az 3 harf, rakam ya da - . _ ~ işaretinden oluşan ve her web sitesinin kullandığı bir ad (robots.txt) olmayan bir kod.")}, nil
+			return nil, map[string]wire.Text{"alias": errCodeRule}, nil
 		}
 	}
 	l, err := a.mint(cfg, bases, Link{Kind: KindAddress, Target: address, By: actor.ID}, alias)
@@ -285,7 +283,7 @@ func (a *App) shortenAddress(cfg Config, actor *wire.Actor, values map[string]an
 			"Short links have no address yet: an administrator gives the app one in its setup.",
 			"Kısa bağlantıların henüz adresi yok: bir yönetici kurulumda uygulamaya bir adres verir.")}, nil
 	case errors.Is(err, errTaken):
-		return nil, map[string]wire.Text{"alias": t("That code is taken.", "Bu kod alınmış.")}, nil
+		return nil, map[string]wire.Text{"alias": errCodeTaken}, nil
 	case err != nil:
 		return nil, nil, err
 	}
